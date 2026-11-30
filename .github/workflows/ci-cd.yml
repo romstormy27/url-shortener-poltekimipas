@@ -38,6 +38,10 @@ jobs:
         with:
           context: .
           push: true
+          build-args: |
+            NEXT_PUBLIC_SHORT_DOMAIN=${{ vars.NEXT_PUBLIC_SHORT_DOMAIN || 's.poltekimipas.ac.id' }}
+            NEXT_PUBLIC_CAMPUS_URL=${{ vars.NEXT_PUBLIC_CAMPUS_URL || 'https://poltekimipas.ac.id' }}
+            NEXT_PUBLIC_TURNSTILE_SITE_KEY=${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '1x00000000000000000000AA' }}
           tags: ghcr.io/${{ github.repository }}:${{ github.sha }},ghcr.io/${{ github.repository }}:latest
       - name: Rolling deploy via SSH & run Drizzle migrations
         if: ${{ secrets.VPS_HOST != '' }}
@@ -47,7 +51,9 @@ jobs:
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
           script: |
+            set -e
             cd /opt/url-shortener
-            docker compose pull
+            docker compose pull web worker
             docker compose run --rm web npm run db:migrate
             docker compose up -d --no-deps --wait web worker
+            docker image prune -f
