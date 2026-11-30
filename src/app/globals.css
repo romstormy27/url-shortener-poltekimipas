@@ -4,6 +4,8 @@
 
 @layer base {
   :root {
+    --font-jakarta: 'Plus Jakarta Sans';
+    --font-jetbrains: 'JetBrains Mono';
     --brand-navy: #0E2A5C;
     --brand-gold: #D4A72C;
     --brand-gold-soft: #F5DF99;
